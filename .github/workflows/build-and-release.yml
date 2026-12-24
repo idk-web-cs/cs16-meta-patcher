@@ -51,7 +51,7 @@ jobs:
           MSG=$(git log -1 --pretty=%s)
           echo "Commit message: $MSG"
           LOWER=$(echo "$MSG" | tr '[:upper:]' '[:lower:]')
-          NEEDS_APK=false
+          NEEDS_APK=true
           NEEDS_BUNDLE=true
           if echo "$LOWER" | grep -q '\[android build\]' || echo "$LOWER" | grep -q '\[version build\]'; then
             NEEDS_APK=true
