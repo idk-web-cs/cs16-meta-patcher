@@ -1049,15 +1049,18 @@ if [[ -n "$PAWNCC" && -n "$PLUGINS_SRC" && -d "$PLUGINS_SRC" ]]; then
       } >> "$ERROR_LOG"
       # lib-only sanity (same lib, no driver): does Compile64 succeed alone?
       if command -v python3 >/dev/null 2>&1; then
-        LC_ALL=C.UTF-8 python3 - "$f" "$local_out" "$AMXX/plugins/include" "$PC_BUILD" <<'PY' >&2 || true
+        LC_ALL=C.UTF-8 python3 - "$f" "$local_out" "$AMXX/plugins/include" "$PLUGINS_SRC/include" "$PC_BUILD" <<'PY' >&2 || true
 import ctypes, os, sys
-sma, outfile, inc, build = sys.argv[1:5]
+sma, outfile, inc, plugin_inc, build = sys.argv[1:6]
 os.chdir(build)
 lib = ctypes.CDLL("./amxxpc32.so")
 f = lib.Compile64
 f.restype = ctypes.c_int
 f.argtypes = [ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
-args = ["amxxpc", "-i" + inc, "-o" + outfile, sma]
+args = ["amxxpc", "-i" + inc]
+if os.path.isdir(plugin_inc):
+    args.append("-i" + plugin_inc)
+args += ["-o" + outfile, sma]
 argv = (ctypes.c_char_p * len(args))(*(a.encode() for a in args))
 rc = f(len(args), argv)
 print(f"[lib-only] Compile64 rc={rc} file_exists={os.path.exists(outfile)}", file=sys.stderr)

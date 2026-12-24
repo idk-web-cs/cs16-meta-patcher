@@ -37,6 +37,9 @@ jobs:
           git clone --depth 1 https://github.com/rehlds/ReAPI /tmp/reapi
           mkdir -p android/plugins-src/include
           cp /tmp/reapi/reapi/extra/amxmodx/scripting/include/*.inc android/plugins-src/include/
+          curl -fsSL \
+            https://raw.githubusercontent.com/evandrocoan/MultiModServer/master/plugins/addons/amxmodx/scripting/include/zombieplague.inc \
+            -o android/plugins-src/include/zombieplague.inc
           printf '%s\n' '#define REAPI_VERSION 301' '#define REAPI_VERSION_MAJOR 3' '#define REAPI_VERSION_MINOR 1' \
             > android/plugins-src/include/reapi_version.inc
           for f in android/plugins-src/*.sma; do

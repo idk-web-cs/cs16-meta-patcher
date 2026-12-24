@@ -99,6 +99,9 @@ jobs:
           mkdir -p android/plugins-src/include addons/amxmodx/scripting/include
           cp "$RUNNER_TEMP"/reapi-inc/reapi/extra/amxmodx/scripting/include/*.inc android/plugins-src/include/
           cp "$RUNNER_TEMP"/reapi-inc/reapi/extra/amxmodx/scripting/include/*.inc addons/amxmodx/scripting/include/ 
+          curl -fsSL \
+            https://raw.githubusercontent.com/evandrocoan/MultiModServer/master/plugins/addons/amxmodx/scripting/include/zombieplague.inc \
+            -o android/plugins-src/include/zombieplague.inc
 
       - name: Cross-compile core + modules + plugins
         shell: bash
