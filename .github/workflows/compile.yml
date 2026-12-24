@@ -1,0 +1,57 @@
+name: compile plugin
+
+on:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Ambil submodule
+        shell: bash
+        run: |
+          git config -f .gitmodules --get-regexp 'path$' | while read key path; do
+            url=$(git config -f .gitmodules --get "${key%.path}.url")
+            case "$url" in
+              *berkchy/mm-p*) rm -rf "$path"; git clone --depth 1 https://github.com/Bots-United/metamod-p "$path" ;;
+              *) git submodule update --init --recursive "$path" </dev/null ;;
+            esac
+          done
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install NDK
+        run: |
+          echo y | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;25.2.9519653"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/25.2.9519653" >> "$GITHUB_ENV"
+          command -v ninja >/dev/null || sudo apt-get install -y ninja-build
+
+      - name: Ambil include ReAPI
+        run: |
+          git clone --depth 1 https://github.com/rehlds/ReAPI /tmp/reapi
+          mkdir -p android/plugins-src/include
+          cp /tmp/reapi/reapi/extra/amxmodx/scripting/include/*.inc android/plugins-src/include/
+          printf '%s\n' '#define REAPI_VERSION 301' '#define REAPI_VERSION_MAJOR 3' '#define REAPI_VERSION_MINOR 1' \
+            > android/plugins-src/include/reapi_version.inc
+          for f in android/plugins-src/*.sma; do
+            baru="${f// /}"
+            if [ "$f" != "$baru" ]; then mv -f "$f" "$baru"; fi
+          done
+
+      - name: Compile
+        run: |
+          RELEASE_VERSION=1.10.0 bash ./android/ci/build-amxx.sh "$GITHUB_WORKSPACE/src" "$ANDROID_NDK_HOME" \
+            "$GITHUB_WORKSPACE/build-out" "$GITHUB_WORKSPACE/android/plugins-src" arm64-v8a
+
+      - name: Simpan hasil
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-64bit
+          path: build-out/plugins/*.amxx
