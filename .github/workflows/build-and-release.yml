@@ -92,6 +92,14 @@ jobs:
           command -v cmake >/dev/null || sudo apt-get install -y cmake
           command -v ninja >/dev/null || sudo apt-get install -y ninja-build
 
+      - name: Tambah include ReAPI
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/rehlds/ReAPI.git "$RUNNER_TEMP/reapi-inc"
+          mkdir -p android/plugins-src/include addons/amxmodx/scripting/include
+          cp "$RUNNER_TEMP"/reapi-inc/reapi/extra/amxmodx/scripting/include/*.inc android/plugins-src/include/
+          cp "$RUNNER_TEMP"/reapi-inc/reapi/extra/amxmodx/scripting/include/*.inc addons/amxmodx/scripting/include/ 
+
       - name: Cross-compile core + modules + plugins
         shell: bash
         run: |
