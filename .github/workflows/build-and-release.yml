@@ -23,8 +23,8 @@ env:
 jobs:
   build-release:
     runs-on: ubuntu-latest
-    steps
-          - name: Checkout repo
+    steps:
+      - name: Checkout repo
         uses: actions/checkout@v4
 
       - name: Ambil submodule
