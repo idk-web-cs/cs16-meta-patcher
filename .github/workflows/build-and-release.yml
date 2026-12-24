@@ -23,11 +23,20 @@ env:
 jobs:
   build-release:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
+    steps
+          - name: Checkout repo
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      - name: Ambil submodule
+        shell: bash
+        run: |
+          git config -f .gitmodules --get-regexp 'path$' | while read key path; do
+            url=$(git config -f .gitmodules --get "${key%.path}.url")
+            case "$url" in
+              *berkchy/mm-p*) rm -rf "$path"; git clone --depth 1 https://github.com/Bots-United/metamod-p "$path" ;;
+              *) git submodule update --init --recursive "$path" </dev/null ;;
+            esac
+          done
 
       - name: Detect build type
         id: build_type
