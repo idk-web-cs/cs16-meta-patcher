@@ -890,7 +890,7 @@ cmake -S "$SRC/yapb" -B "$YAPBBUILD" \
   -DCMAKE_BUILD_TYPE=Release
 cmake --build "$YAPBBUILD" -j"$(nproc)"
 # YaPB produces libyapb.so or yapb.so depending on version
-YAPB_SO=$(find "$YAPBBUILD" -name "libyapb.so" -o -name "yapb.so" | head -1)
+YAPB_SO=$(find "$YAPBBUILD" -name "libyapb*.so" -o -name "yapb*.so" | head -1)
 cp "$YAPB_SO" "$OUT/lib/$ABI/libyapb.so"
 echo "   yapb -> $(ls -l "$OUT/lib/$ABI/libyapb.so" | awk '{print $5}') bytes"
 
